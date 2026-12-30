@@ -1,132 +1,233 @@
-# Sub Culture (PC, 1997) on modern PCs and the Steam Deck
+# Sub Culture Enhanced
+
+**Criterion's 1997 underwater adventure with a modern renderer, widescreen and full controller support.**
+
+The original Windows 95 game, with GPU rendering, high resolution, ultrawide, twice the draw distance, analogue controls and a
+new menu. No emulator, no wrappers, one program.
+
+<p align="center">
+  <img src="assets/bohine-ultrawide.jpg" width="100%" alt="Sub Culture Enhanced on Windows at 3840 x 1600: a small brown submarine over the towers and walkways of Bohine City, a ray gliding past on the left, cliffs fading into blue-green water across the whole width">
+</p>
+<p align="center"><em>Bohine City, on Windows at 3840 x 1600 (21:9 ultrawide).</em></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/reef.jpg" alt="A submarine over a reef between brown and green plants, a fish swimming by on the left"></td>
+    <td width="50%"><img src="assets/velcova.jpg" alt="Velcova Station: a dark tower on the sea bed under a purple water surface, the submarine flying past it"></td>
+  </tr>
+</table>
+
+<p align="center"><em>Touka Reef and Velcova Station, with the Modern Renderer.</em></p>
+
+**Sub Culture** (Criterion Studios / Ubi Soft, 1997) running on Windows 10 / 11 and on the Steam Deck. The game's own code still
+runs the show, with a modern renderer, menu, sound track and controller support around it.
+
+> [!IMPORTANT]
+> No game files are included. You need your own English Sub Culture CD.
 
 ## Why this exists
 
-Sub Culture had an amazing atmosphere that other underwater games have failed to match. The
-trading system was excellent and the combat was fun, and I haven't played another game like it.
-It isn't sold anywhere any more. Getting your own copy running today means fighting a CD check
-that modern systems can't pass, CD-audio music, a 3dfx Glide renderer and a mouse pointer stuck
-on screen. This kit sorts all of that out, so it can be played again.
+Sub Culture had an amazing atmosphere that other underwater games have failed to match. The trading system was excellent and
+the combat was fun, and I haven't played another game like it. It isn't sold anywhere any more, and getting your own copy
+running today means fighting a CD check, CD-audio music and a 3dfx card nobody has. This sorts that out, and then gives it the
+picture and the controls it deserved.
 
-## What this does
+## What's new
 
-Turns **your own** English Sub Culture CD into a folder that runs on the Steam Deck (Proton) or on
-Windows 10/11, with no installer and no registry entries:
+### The picture
 
-- **Copied straight from the CD**: the game runs from its disc files, so nothing is installed.
-- **CD soundtrack** from OGG files ripped from your disc. The in-game music volume works.
-- **3dfx Glide** through dgVoodoo2 (on the Deck: Vulkan via DXVK), as a Voodoo Graphics card
-  rendering at 1280x960, 4:3, capped at 60 fps. The Direct3D and software builds are there too.
-- **The CD check**: it looks for a full, read-only drive holding the game, which a modern PC (and
-  Proton on the Deck) can't offer from a disc image, so the three exes get a 6-byte change that
-  skips it. On Windows you can keep it instead (below).
-- **No stray mouse pointer**: a 1-byte change stops the Windows arrow jittering in the middle of
-  the screen (the game draws its own pointer in the menus).
+- **The Modern Renderer**: the original drew 640 x 480 on a 3dfx card. Here everything is drawn on the GPU (Direct3D 11) at your
+  display's resolution, with anti-aliasing.
+- **Widescreen**, at any aspect ratio up to ultrawide: you see more of the sea at the sides (Hor+), nothing is stretched.
+- **See further**: up to twice as far through the water, without losing the murk. The original distance is still there.
+- **The right shape**: the original showed the world a third too wide. Fixed, and you can switch it back.
+- **Steady mines and plants**: flat pictures in the world jumped from pixel to pixel. Now they move smoothly.
 
-**No game files are in this repository.** Everything from the game comes from your disc when you
-run `build.py`.
+### The controls
 
-## What you need
+- **Controllers as they should be**: any Xbox controller works from the first start, with nothing to calibrate.
+- **Analogue throughout**: steering follows the stick, the engine follows the trigger, and the right stick lifts and sinks you as
+  gently as you like. The game itself only knew the engines as on or off; you can have that back too.
+- **Menus and cities with the controller**: the D-pad jumps from button to button, the left stick moves the pointer.
+- **Four control schemes**, and your own: any action on any button.
+- **Questions name the right buttons**: "(Y/N)" becomes "(A/B)" when you play with the controller.
+- **Keyboard and mouse** work as they always did.
+
+### The menu
+
+- **One menu for everything**: press View (or F10) while flying or in a menu. The game waits while it is open.
+- The game's own Graphics, Controls and Audio buttons lead there as well.
+
+### The rest
+
+- **It installs the game for you**, straight from your CD image, in a few seconds. No setup program.
+- **The CD's soundtrack**, without the CD: kept without any loss, and without the silence of up to ten seconds that the original
+  left before a track started again.
+- **Softer stereo**: a sound a little to one side was almost silent on the other. The original way is an option.
+- **Quit means quit**, at once.
+- **The original look** is still there: set the renderer to *Original (3dfx)*, or press Ctrl+F6 to compare.
+
+## Setting up
+
+1. Make a new folder and unzip this program into it.
+2. Put your CD in the same folder, as a CD image (`.cue` and `.bin`).
+3. Run `SubCultureEnhanced.exe`.
+
+```
+SubCultureEnhanced.exe
+SC_ENGLISH.cue
+SC_ENGLISH.bin
+```
+
+The image's name does not matter, and if there is none in the folder, a window asks you for it. The first start installs the
+game into a folder named `game` (about 330 MB). If it is interrupted, just run it again.
+
+**The CD image is not needed after that.**
+
+An `.iso` works too, but has no music. The CD has to be the English version 1.14 of October 1997; the program checks this, and
+says so if yours is another one.
+
+To update, replace `SubCultureEnhanced.exe` with the new one. Your saved games and settings stay.
+
+### Steam Deck
+
+1. Set up the folder as above, anywhere on the Deck.
+2. In Desktop Mode, open Steam: *Games > Add a Non-Steam Game to My Library*, browse to `SubCultureEnhanced.exe` and add it.
+3. In the shortcut's *Properties*:
+   - *Compatibility*: force **Proton 11**.
+   - *Launch options*: none needed.
+   - *Controller*: the **Gamepad** layout.
+4. Back in Gaming Mode, play.
+
+It runs at 60 pictures a second with the Deck limited to 7 W and anti-aliasing off. If you use a limit that low, turn
+anti-aliasing down first.
+
+## Controls
+
+The *Standard* scheme. The others, and your own buttons, are in the menu under *Controls*.
+
+| Action | Controller | Keyboard |
+|---|---|---|
+| Steer | Left stick | Arrow keys |
+| Forward / reverse | RT / LT | A / Z |
+| Engines up / down | Right stick or D-pad | S / X |
+| Fire | A | Space |
+| Use tool | RB | Left Ctrl |
+| Next weapon | LB or D-pad right | |
+| Next tool | D-pad left | |
+| Map | X | |
+| Change view | Y | |
+| Yes / no, when the game asks | A / B | Y / N |
+| The game's main menu | Menu (Start) | Esc |
+| Skip a film | Any button | Esc |
+| **Menus and cities** | | |
+| Move | D-pad (from button to button) or left stick | Mouse |
+| Press | A | Left button |
+| Back | B or Menu (Start) | Esc |
+| **The menu** | | |
+| Open / close | View (Back) | F10 |
+| Move, change | D-pad or left stick | Arrow keys or mouse |
+| Previous / next tab | LB / RB | Page Up / Page Down |
+| **To compare** | | |
+| Original picture / Modern Renderer | | Ctrl+F6 |
+| Original / corrected proportions | | Ctrl+F7 |
+
+The game's other keys work as its manual says. The keys can be changed on the game's own page: *Controls > Keys and old
+joysticks*.
+
+**Controllers: XInput** (Xbox controllers and pads that act as one). For a PlayStation controller, add the game to Steam as
+a non-Steam game with Steam Input on, or use DS4Windows, so that it appears as an Xbox controller.
+
+## Settings
+
+Press **View** (keyboard: F10) and change the tab with LB / RB. They are kept in `game\subculture.ini` and the game's own
+`game\control.cfg`.
 
 | | |
 |---|---|
-| The game | The **English Sub Culture CD** (Criterion / Ubi Soft, 1997, version 1.14, volume label `SC_ENGLISH`) as `.cue` + `.bin` or CloneCD `.ccd` + `.img`, with its audio tracks. `build.py` checks the exes and stops on another edition. |
-| Python | 3.8 or newer (python.org on Windows; already on macOS/Linux). |
-| An OGG encoder | `oggenc` (vorbis-tools; Windows builds at rarewares.org) or `ffmpeg`, on the PATH. |
-| dgVoodoo2 **2.79.3** | by Dege: [GitHub release v2.79.3](https://github.com/dege-diosg/dgVoodoo2/releases/tag/v2.79.3). Use 2.79.3: newer versions don't start under Wine/Proton. Keep the zip as downloaded. |
-| ogg-winmm | by AyuanX: [GitHub releases](https://github.com/ayuanx/ogg-winmm/releases) (tested with v2025.01.16). Keep the zip as downloaded. |
+| **Graphics** | |
+| Renderer | *Modern Renderer*, or *Original (3dfx)*: the picture of 1997 |
+| Resolution | your display's, or fewer lines |
+| Anti-aliasing | off, 2x, 4x, 8x (default) |
+| Textures | smooth or sharp |
+| Draw distance | original, 1.5 times, 2 times (default) |
+| Picture shape | *Whole screen*, or *Original (4:3)* |
+| Proportions | *Corrected*, or *Original (wide)* |
+| Lens flare, water surface, quality rendering | the game's own options |
+| Show frame rate | a counter in the corner |
+| **Audio** | |
+| Music, sound effects | 0 to 100% |
+| Separation | *Softer*, or *Original (strong)* |
+| Swap left and right | on or off |
+| **Controls** | |
+| Control scheme | Standard, Twin stick, Trigger fire, Original joypad, or your own |
+| Buttons | one for each action |
+| Dead zone, sensitivity, inverted steering | for the stick that steers |
+| Analogue triggers, analogue other stick | on, or all or nothing as in 1997 |
+| Yes and no are called | A and B, Y and N, or as last used |
+| Steer with | keyboard or mouse, without a controller |
 
-## Build
+## Saved games
+
+They are the game's own files, in the folder `game`: the `.sav` files and `save.cfg`. To go on with games from an existing copy
+of Sub Culture, install first, then copy those files into `game`.
+
+## Known limits
+
+- The menus, cities and films are the game's own pictures, in 4:3: black bars at the sides on a wide screen.
+- The instruments stay in the middle on a wide screen.
+- It runs at up to 60 pictures a second.
+- Not yet played through from start to end. If something looks wrong, Ctrl+F6 shows the original picture: please open an issue.
+- Only the 3dfx version of the game is installed; the CD's other versions are not needed.
+- Images from CloneCD (`.ccd`) and Alcohol 120% (`.mds`) should work, but have not been tried with a real one.
+
+If something goes wrong, `game\subculture.log` often says why.
+
+## How it works
+
+`SubCultureEnhanced.exe` copies the game's files from your CD image and makes a changed copy of `SC3DFX.EXE`, the version for 3dfx
+cards: 7 bytes, for the CD check and a stray mouse pointer. The CD's original stays beside it as `sc3dfx_cd.exe`. That program
+draws through a DLL named `glide2x.dll`, once the 3dfx card's driver. Ours has the same name: it draws the picture with Direct3D
+11, and makes all other changes in memory while the game runs. It is written in Rust. Nothing of the game itself is in this
+repository.
+
+- **The launcher** (`launcher/`): the first-run window, the install, the changed bytes (`patches.rs`), and the start of the game.
+- **The CD image** (`disc/`): reads `.cue`, `.ccd`, `.mds` and `.iso` images, their files and music tracks.
+- **The Modern Renderer** (`dll/src/glide.rs`, `gpu.rs`, `shader.hlsl`): the 3dfx card's functions, on the GPU.
+- **The world** (`water.rs`, `sprites.rs`, `mines.rs`): the water surface for a wide view, and the steady flat pictures.
+- **The menu** (`menu.rs`, `overlay.rs`, `settings.rs`), **the music** (`music.rs`), **the controller** (`pad.rs`), and the game's
+  clock and sounds while the menu is open (`still.rs`).
+
+## Building from source
+
+On Windows, with Rust (stable), Visual Studio 2022's C++ build tools and Git Bash:
 
 ```
-python3 build.py SC_ENGLISH.cue --dgvoodoo dgVoodoo2_79_3.zip --ogg-winmm ogg-winmm_binary.zip
+rustup target add i686-pc-windows-msvc x86_64-pc-windows-msvc
+sh build.sh
 ```
 
-creates `SubCulture/` with `game/` and `subculture_launch.sh` (for the Steam Deck). It takes under
-a minute. The same `game/` folder runs on Windows.
+The program is `dist/SubCultureEnhanced.exe`. `sh build.sh test` runs the tests, and `python release/make_zip.py` packs the zip.
 
-For Windows only, add `--windows` (no launch script). Then the CD check:
+## The earlier kit
 
-- **default**: `sc3dfx.exe`, `scd3d.exe` and `sc.exe` get the 6-byte change, and the game runs from
-  the folder with nothing mounted.
-- **`--keep-cd-check`**: the check stays in the exes (only the 1-byte cursor change is made), and
-  `build.py` writes `SubCulture-disc.iso` (your CD's data track). Double-click it to mount it
-  before playing. Not possible on the Deck.
+This repository used to hold a set of Python scripts that prepared the game for dgVoodoo2 and ogg-winmm. They are still here,
+under the tag [`python-kit`](../../tree/python-kit). This program does what they did for the 3dfx version, and needs neither.
 
-The disc's original exes, including the PowerVR and Rendition Verite builds, are kept unchanged in
-`game/_spare/`. `--out DIR` puts the result somewhere else.
+## Legal
 
-## Play on the Steam Deck
+This project contains **no part of the original game**: no game data and no executables. It installs and runs the copy you
+provide.
 
-1. Copy `SubCulture/` to the Deck, for example to `/home/deck/Games/SubCulture/`.
-2. Desktop Mode: Steam > Add a Non-Steam Game > Browse > `.../SubCulture/game/sc3dfx.exe`.
-   Rename the shortcut "Sub Culture".
-3. Properties > Compatibility: force **Proton 9.0**. Pin it rather than floating on Experimental.
-4. Properties > Launch Options:
-   ```
-   /home/deck/Games/SubCulture/subculture_launch.sh %command%
-   ```
-   Don't leave out `%command%`: without it the game still starts, but with no music.
-5. Launch: Smacker intro, then the menu, with music from the first screen. `launch.log` beside the
-   script shows what it did.
-6. Steam Input: start from the "Gamepad with Mouse Trackpad" template. The game also reads a
-   joystick; select it in the in-game controls if you prefer.
+*Sub Culture* is © 1997 Criterion Studios / Ubi Soft. This project is not affiliated with or endorsed by the game's rights
+holders.
 
-## Play on Windows
-
-Run `game/sc3dfx.exe` (with `--keep-cd-check`, mount `SubCulture-disc.iso` first). If it shows a
-black screen, try `scd3d.exe`; both use the same data. A shortcut must start in the `game` folder.
-
-## In the game
-
-- `sc3dfx.exe` (3dfx Glide) looks best. `scd3d.exe` is Direct3D 5, `sc.exe` the software renderer.
-- Saves and settings (`save.cfg`, `control.cfg`) are written inside `game/`, so the folder is
-  portable.
-
-## Tuning
-
-- `game/dgVoodoo.conf`: `[Glide] Resolution` (`unforced` = the original 640x480, `2x`, `3x`,
-  `max`), `[GeneralExt] FPSLimit`, `[General] ScalingMode`. On Windows the four dgVoodoo files can
-  be swapped for the current dgVoodoo2 release (2.79.3 is only needed under Wine/Proton).
-- Music level: the in-game slider, or `CDDAVolume` in `game/winmm.ini` (0-100).
-- Which track plays where: `game/data/CD.CFG`.
-- Deck renderer for `scd3d.exe` / `sc.exe`: put `RENDERER=wined3d` (plain Wine DirectDraw/Direct3D)
-  before the script path in the launch options. Default: dgVoodoo for everything.
-
-## Troubleshooting
-
-- *"Please insert the CD" screen*: you're running an unpatched exe (from `_spare/`, a fresh copy
-  of the disc, or a `--keep-cd-check` build with nothing mounted). `python3 patch_exes.py EXE`
-  patches it.
-- *No music*: `launch.log` must exist and show `WINEDLLOVERRIDES=winmm=n,b;...` (if there's no log,
-  the launch option is missing `%command%`), and `game/Music/Track02.ogg` must exist.
-- *Music stops for a few seconds at the end of a track*: the game checks every 10 seconds whether
-  to start the track again; that's how it was.
-- *Black screen with `sc3dfx.exe`*: try `Resolution = unforced`, then `scd3d.exe` as the target.
-- *"CD Error !" message boxes*: a file failed to load, usually because the game wasn't started in
-  the `game` folder.
-- *No sound in the videos*: check `WAVEVolume` in `game/winmm.ini`.
-
-## What's in this repository
-
-| File | What |
-|---|---|
-| `build.py` | Builds the folder: copies the CD's files, patches the exes, rips the soundtrack, adds the wrappers and settings. Python standard library only. |
-| `patch_exes.py` | The two exe patches (disc check, mouse pointer); also runs on its own. |
-| `disc.py` | Reads the CD image: `.cue`/`.bin` or `.ccd`/`.img`, ISO 9660 and audio tracks. |
-| `config/dgVoodoo.conf` | dgVoodoo2 settings. |
-| `steamdeck/subculture_launch.sh` | Proton launch wrapper: DLL overrides. |
-| `docs/TECHNICAL.md` | How each part works. |
+The code is released under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).
 
 ## Credits
 
-- **Criterion Studios** made Sub Culture; **Ubi Soft** published it. Please own the game: this kit
-  needs your disc.
-- **Dege**: dgVoodoo2. **AyuanX**: ogg-winmm.
-
-## License
-
-The scripts and docs in this repository: MIT (see `LICENSE`). The license covers only this
-repository's own files, not the game, dgVoodoo2 or ogg-winmm.
-
-Not affiliated with or endorsed by the game's rights holders.
+- **Criterion Studios**, for the original game, and **Ubi Soft**, who published it.
+- **Rick-Barber**, for [ScreamerRally-Recomp](https://github.com/Rick-Barber/ScreamerRally-Recomp): the menu and the CD
+  image reader come from it.
+- **claxon** and **flacenc**, the FLAC libraries used for the music.
+- Developed with [Claude Code](https://claude.com/claude-code).
