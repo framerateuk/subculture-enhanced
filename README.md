@@ -25,6 +25,16 @@ runs the show, with a modern renderer, menu, sound track and controller support 
 > [!IMPORTANT]
 > No game files are included. You need your own English Sub Culture CD.
 
+## What this project is (and what it isn't)
+
+This project is about keeping an old game going. Sub Culture is long past its sell-by date: it was made for Windows 95 and 3dfx
+cards, and it isn't sold any more. The aim is to get it working on modern systems, in a way that suits modern screens and modern
+controllers and does what players expect today, so that people can keep playing the games they own.
+
+It **isn't** a remaster. There are no new models, no hi-res textures and no attempt to make everything HD or 4K. The submarines,
+the cities and the music are the ones from the 1997 CD. They are drawn sharply, smoothly and at the shape of your screen, and the
+game underneath is still the original.
+
 ## Why this exists
 
 Sub Culture had an amazing atmosphere that other underwater games have failed to match. The trading system was excellent and
