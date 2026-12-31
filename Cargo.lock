@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "SubCultureEnhanced"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "claxon",
  "flacenc",
@@ -80,6 +80,13 @@ name = "crossbeam-utils"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
+
+[[package]]
+name = "crt"
+version = "0.2.0"
+dependencies = [
+ "windows",
+]
 
 [[package]]
 name = "crypto-common"
@@ -200,15 +207,16 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "scen"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "claxon",
+ "crt",
  "windows",
 ]
 
 [[package]]
 name = "scen-disc"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "seq-macro"

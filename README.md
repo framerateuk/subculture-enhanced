@@ -52,6 +52,8 @@ picture and the controls it deserved.
 - **See further**: up to twice as far through the water, without losing the murk. The original distance is still there.
 - **The right shape**: the original showed the world a third too wide. Fixed, and you can switch it back.
 - **Steady mines and plants**: flat pictures in the world jumped from pixel to pixel. Now they move smoothly.
+- **CRT filters**: 108 RetroArch CRT shaders (crt-royale, crt-geom, crt-guest-advanced and many more), through a built-in port
+  of [ShaderGlass](https://github.com/mausimus/ShaderGlass). Off by default.
 
 ### The controls
 
@@ -150,8 +152,8 @@ a non-Steam game with Steam Input on, or use DS4Windows, so that it appears as a
 
 ## Settings
 
-Press **View** (keyboard: F10) and change the tab with LB / RB. They are kept in `game\subculture.ini` and the game's own
-`game\control.cfg`.
+Press **View** (keyboard: F10) and change the tab with LB / RB. They are kept in the folder `game`: `subculture.ini`,
+`subculturecrt.ini` and the game's own `control.cfg`.
 
 | | |
 |---|---|
@@ -165,6 +167,7 @@ Press **View** (keyboard: F10) and change the tab with LB / RB. They are kept in
 | Proportions | *Corrected*, or *Original (wide)* |
 | Lens flare, water surface, quality rendering | the game's own options |
 | Show frame rate | a counter in the corner |
+| **CRT** | the CRT filters and their settings |
 | **Audio** | |
 | Music, sound effects | 0 to 100% |
 | Separation | *Softer*, or *Original (strong)* |
@@ -205,6 +208,7 @@ repository.
 - **The CD image** (`disc/`): reads `.cue`, `.ccd`, `.mds` and `.iso` images, their files and music tracks.
 - **The Modern Renderer** (`dll/src/glide.rs`, `gpu.rs`, `shader.hlsl`): the 3dfx card's functions, on the GPU.
 - **The world** (`water.rs`, `sprites.rs`, `mines.rs`): the water surface for a wide view, and the steady flat pictures.
+- **The CRT filters** (`crt/`, `dll/src/crt_menu.rs`).
 - **The menu** (`menu.rs`, `overlay.rs`, `settings.rs`), **the music** (`music.rs`), **the controller** (`pad.rs`), and the game's
   clock and sounds while the menu is open (`still.rs`).
 
@@ -218,6 +222,10 @@ sh build.sh
 ```
 
 The program is `dist/SubCultureEnhanced.exe`. `sh build.sh test` runs the tests, and `python release/make_zip.py` packs the zip.
+
+The CRT shader library is not in this repository. The release has it inside; to build with it, make the file with the `srtool
+crt-pack` tool of [racrally-recomp](https://github.com/framerateuk/racrally-recomp) and put it at `work/crt-shaders.pak`. Without it
+everything else works, and the CRT tab says that it is missing.
 
 ## The earlier kit
 
@@ -239,5 +247,6 @@ The code is released under the **GNU General Public License v3.0** ([LICENSE](LI
 - **Criterion Studios**, for the original game, and **Ubi Soft**, who published it.
 - **Rick-Barber**, for [ScreamerRally-Recomp](https://github.com/Rick-Barber/ScreamerRally-Recomp): the menu and the CD
   image reader come from it.
+- **mausimus**, for ShaderGlass, and the libretro shader authors (CRT filters).
 - **claxon** and **flacenc**, the FLAC libraries used for the music.
 - Developed with [Claude Code](https://claude.com/claude-code).

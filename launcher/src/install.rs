@@ -16,6 +16,9 @@ pub const PROGRAM: &str = "sc3dfx.exe";
 const DLL: &str = "glide2x.dll";
 
 static DLL_BYTES: &[u8] = include_bytes!(env!("SC_DLL"));
+/// The CRT filters (a file made elsewhere: README).
+const FILTERS: &str = "crt-shaders.pak";
+static FILTER_BYTES: &[u8] = include_bytes!(env!("SC_PAK"));
 
 /// For the window: thousandths done, and what is being done.
 pub static DONE: AtomicU32 = AtomicU32::new(0);
@@ -171,9 +174,10 @@ pub fn prepare(game: &Path) -> Result<()> {
     for (place, bytes) in PATCHES {
         exe[*place..place + bytes.len()].copy_from_slice(bytes);
     }
-    for (name, data) in [(PROGRAM, &exe[..]), (DLL, DLL_BYTES)] {
+    for (name, data) in [(PROGRAM, &exe[..]), (DLL, DLL_BYTES), (FILTERS, FILTER_BYTES)] {
         let to = game.join(name);
-        if std::fs::read(&to).ok().as_deref() != Some(data) {
+        // (built without the filters)
+        if !data.is_empty() && std::fs::read(&to).ok().as_deref() != Some(data) {
             write(&to, data)?;
         }
     }

@@ -4,6 +4,7 @@
 #![allow(unsafe_op_in_unsafe_fn, static_mut_refs, non_snake_case, clippy::missing_safety_doc, clippy::too_many_arguments)]
 
 mod glide;
+mod crt_menu;
 mod gpu;
 mod menu;
 mod mines;
@@ -85,6 +86,7 @@ pub struct State {
     saved: u32,
     set: settings::Settings,
     menu: overlay::Menu,
+    crt: crt_menu::Crt,
     behind: menu::Behind,
     /// The mouse in the menu, once it was moved.
     mouse: Option<(i32, i32)>,
@@ -131,7 +133,7 @@ impl State {
         timeBeginPeriod(1);
         if self.gpu.is_none() {
             let (size, samples) = self.size();
-            match Gpu::new(hwnd, self.window, size, samples) {
+            match Gpu::new(hwnd, self.window, size, samples, self.crt.live.clone()) {
                 Ok(g) => self.gpu = Some(g),
                 Err(e) => {
                     log(&format!("Direct3D 11: {e}"));
@@ -148,6 +150,8 @@ impl State {
         }
         let (w, h) = self.window;
         let lines = if self.set.lines == 0 { h } else { (self.set.lines as u32).min(h) };
+        // (a CRT filter's lines)
+        let lines = self.crt.lines((w, h)).map_or(lines, |s| s.1);
         let width = if self.set.wide != 0 { (w * lines).div_ceil(h) } else { lines * 4 / 3 };
         ((width.max(1), lines), self.set.samples as u32)
     }
@@ -356,6 +360,11 @@ impl State {
     /// What of ours lies over the picture.
     fn over(&self) -> Vec<Over> {
         let (w, h) = self.window;
+        // (and with this key down no CRT filter does)
+        if let Some(key) = self.crt.hold_key() {
+            let held = unsafe { GetForegroundWindow() == self.hwnd && GetAsyncKeyState(MapVirtualKeyW(key, MAPVK_VSC_TO_VK_EX) as i32) < 0 };
+            self.crt.live.hold.store(held, std::sync::atomic::Ordering::Relaxed);
+        }
         let mut all = Vec::new();
         let mut lay = |c: overlay::Canvas, scale: u32, corner: bool| {
             let (cw, ch) = (c.w as u32 * scale, c.h as u32 * scale);
@@ -408,7 +417,7 @@ impl State {
             p.set_menu(true);
             drop(p);
             self.ask = None;
-            self.menu = menu::build(&self.set, self.window.1, self.behind, None);
+            self.menu = menu::build(&self.set, &mut self.crt, self.window.1, self.behind, None);
             self.menu.show_tab(tab.unwrap_or(0));
             // The mouse starts where the game's pointer is.
             let (w, h) = (self.window.0 as f32, self.window.1 as f32);
@@ -473,8 +482,17 @@ impl State {
                     self.menu.key(c as u8);
                 }
                 let old = self.set.clone();
-                let chosen = menu::apply(&mut self.menu, &mut self.set);
+                let sized = self.size();
+                let chosen = menu::apply(&mut self.menu, &mut self.set, &mut self.crt);
                 act = chosen.act;
+                if let Some(told) = self.crt.live.status.lock().unwrap().take() {
+                    self.menu.status = told;
+                }
+                // (a filter with other lines: the game draws anew, the menu stays as it is)
+                if self.size() != sized && self.use_settings() && self.menu.open {
+                    still::start_clock();
+                    return;
+                }
                 self.ask = chosen.ask;
                 if self.set != old || self.ask.is_some() || chosen.draw {
                     let draw = self.use_settings() || chosen.draw;
@@ -498,6 +516,7 @@ impl State {
             }
         }
         self.menu.open = false;
+        self.crt.closed();
         MENU_OPEN = false;
         // (where the game wants it: it counts from there)
         if GetForegroundWindow() == self.hwnd {
@@ -525,7 +544,7 @@ impl State {
     }
     /// The menu's texts anew, at the same place.
     fn rebuild(&mut self) {
-        let mut m = menu::build(&self.set, self.window.1, self.behind, self.ask);
+        let mut m = menu::build(&self.set, &mut self.crt, self.window.1, self.behind, self.ask);
         (m.tab, m.row, m.status) = (self.menu.tab, self.menu.row, std::mem::take(&mut self.menu.status));
         self.menu = m;
     }
@@ -548,6 +567,10 @@ impl State {
             match s.what.as_str() {
                 "shot" => shot = Some(a.clone()),
                 "dump" => self.dump = true,
+                "crt" => {
+                    self.crt.test(a);
+                    self.use_settings();
+                }
                 "quit" => {
                     let _ = PostMessageA(Some(self.hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
                 }
@@ -892,6 +915,7 @@ unsafe fn start() {
         hand: vec![0; 640 * 480],
         hand_rows: (0, 0),
         set: settings::Settings::load(),
+        crt: crt_menu::Crt::load(),
         menu: Default::default(),
         behind: menu::Behind::Other,
         mouse: None,

@@ -8,6 +8,8 @@ import json, os, re, subprocess, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 version = re.search(r'^version = "(.+)"', open("Cargo.toml").read(), re.M).group(1)
+if not os.path.getsize("work/crt-shaders.pak"):
+    sys.exit("no CRT filters in work/crt-shaders.pak")
 exe = open("dist/SubCultureEnhanced.exe", "rb").read()
 dll = open("target/i686-pc-windows-msvc/release/scen.dll", "rb").read()
 if dll not in exe:
@@ -41,6 +43,13 @@ The program's icon is new artwork, not taken from the game.
 
 The menu and the CD image reader come from ScreamerRally-Recomp by Rick-Barber
 (https://github.com/Rick-Barber/ScreamerRally-Recomp), GNU General Public License v3.0.
+
+The CRT filters are a port of ShaderGlass (https://github.com/mausimus/ShaderGlass), Copyright (C) 2021-2025
+mausimus (mausimus.net), GNU General Public License v3.0. The program holds the RetroArch slang shaders and
+presets of the crt category (https://github.com/libretro/slang-shaders, by the libretro community and the many
+shader authors credited in each shader's source) as ShaderGlass compiles them, with their lookup textures.
+Each shader keeps the licence its authors gave it (most GPL, some MIT, public domain or other free licences):
+see its source in the slang-shaders repository for its authors and terms.
 
 It also has the Rust standard library (MIT or Apache-2.0, https://www.rust-lang.org) and the
 libraries below compiled in, with their licences after the list.

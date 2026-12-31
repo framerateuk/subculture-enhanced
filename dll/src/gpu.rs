@@ -138,6 +138,15 @@ pub struct Gpu {
     bound: Option<(usize, u32, usize, bool)>,
     pub draws: u32,
     pub clock: Clock,
+    pub crt: crt::Stage,
+    /// The picture for a CRT filter, at the size of its lines.
+    for_crt: Option<((u32, u32), ID3D11RenderTargetView, ID3D11ShaderResourceView)>,
+    start: std::time::Instant,
+    /// Set again after a filter.
+    vs: Option<ID3D11VertexShader>,
+    samplers: [Option<ID3D11SamplerState>; 3],
+    layout: Option<ID3D11InputLayout>,
+    raster: Option<ID3D11RasterizerState>,
 }
 
 /// How long the pictures take, in milliseconds: the processor's part (until handed over) and the card's; sum, longest, number.
@@ -220,7 +229,7 @@ fn port(x: f32, y: f32, w: f32, h: f32) -> [D3D11_VIEWPORT; 1] {
 }
 
 impl Gpu {
-    pub fn new(hwnd: HWND, window: (u32, u32), size: (u32, u32), samples: u32) -> Result<Gpu> {
+    pub fn new(hwnd: HWND, window: (u32, u32), size: (u32, u32), samples: u32, crt: crt::SharedCrt) -> Result<Gpu> {
         unsafe {
             let (mut dev, mut ctx) = (None, None);
             D3D11CreateDevice(None, D3D_DRIVER_TYPE_HARDWARE, HMODULE::default(), D3D11_CREATE_DEVICE_FLAG(0), Some(&[D3D_FEATURE_LEVEL_11_0]), D3D11_SDK_VERSION, Some(&mut dev), None, Some(&mut ctx))?;
@@ -301,7 +310,7 @@ impl Gpu {
                 dev.CreateSamplerState(&D3D11_SAMPLER_DESC { Filter: filter, AddressU: to, AddressV: to, AddressW: to, MaxAnisotropy: 16, MaxLOD: f32::MAX, ..Default::default() }, Some(&mut s))?;
                 Ok(s)
             };
-            ctx.PSSetSamplers(0, Some(&[sampler(D3D11_FILTER_ANISOTROPIC, D3D11_TEXTURE_ADDRESS_WRAP)?, sampler(D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_TEXTURE_ADDRESS_CLAMP)?, sampler(D3D11_FILTER_MIN_MAG_MIP_POINT, D3D11_TEXTURE_ADDRESS_WRAP)?]));
+            let samplers = [sampler(D3D11_FILTER_ANISOTROPIC, D3D11_TEXTURE_ADDRESS_WRAP)?, sampler(D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_TEXTURE_ADDRESS_CLAMP)?, sampler(D3D11_FILTER_MIN_MAG_MIP_POINT, D3D11_TEXTURE_ADDRESS_WRAP)?];
             let dynamic = |len: usize, bind: D3D11_BIND_FLAG| -> Result<ID3D11Buffer> {
                 let mut b = None;
                 dev.CreateBuffer(&D3D11_BUFFER_DESC { ByteWidth: len as u32, Usage: D3D11_USAGE_DYNAMIC, BindFlags: bind.0 as u32, CPUAccessFlags: D3D11_CPU_ACCESS_WRITE.0 as u32, ..Default::default() }, None, Some(&mut b))?;
@@ -309,13 +318,21 @@ impl Gpu {
             };
             let vb = dynamic(MOST * size_of::<Vertex>(), D3D11_BIND_VERTEX_BUFFER)?;
             let cb = dynamic(size_of::<Shade>(), D3D11_BIND_CONSTANT_BUFFER)?;
-            ctx.IASetVertexBuffers(0, 1, Some(&Some(vb.clone())), Some(&(size_of::<Vertex>() as u32)), Some(&0));
-            ctx.PSSetConstantBuffers(0, Some(&[Some(cb.clone())]));
-            ctx.IASetInputLayout(layout.as_ref());
-            ctx.IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-            ctx.RSSetState(raster.as_ref());
-            ctx.VSSetShader(vs.as_ref(), None);
-            Ok(Gpu { dev, ctx, swap, window, size, samples, targets: None, back: 0, ps: ps.unwrap(), ps_solid: ps_solid.unwrap(), copy: copy.unwrap(), vb, cb, depth_states, blends, over_blend: over_blend.unwrap(), over: over.unwrap(), textures: Vec::new(), solid: Vec::new(), hands: Vec::new(), hand: 0, small: None, verts: Vec::new(), batch: None, at: 0, sent: None, bound: None, draws: 0, clock: Clock::default() })
+            let g = Gpu { dev, ctx, swap, window, size, samples, targets: None, back: 0, ps: ps.unwrap(), ps_solid: ps_solid.unwrap(), copy: copy.unwrap(), vb, cb, depth_states, blends, over_blend: over_blend.unwrap(), over: over.unwrap(), textures: Vec::new(), solid: Vec::new(), hands: Vec::new(), hand: 0, small: None, verts: Vec::new(), batch: None, at: 0, sent: None, bound: None, draws: 0, clock: Clock::default(), crt: crt::Stage::new(Some(crt)), for_crt: None, start: std::time::Instant::now(), vs, samplers, layout, raster };
+            g.set_up();
+            Ok(g)
+        }
+    }
+
+    unsafe fn set_up(&self) {
+        unsafe {
+            self.ctx.IASetVertexBuffers(0, 1, Some(&Some(self.vb.clone())), Some(&(size_of::<Vertex>() as u32)), Some(&0));
+            self.ctx.PSSetConstantBuffers(0, Some(&[Some(self.cb.clone())]));
+            self.ctx.IASetInputLayout(self.layout.as_ref());
+            self.ctx.IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+            self.ctx.RSSetState(self.raster.as_ref());
+            self.ctx.VSSetShader(self.vs.as_ref(), None);
+            self.ctx.PSSetSamplers(0, Some(&self.samplers));
         }
     }
 
@@ -648,8 +665,31 @@ impl Gpu {
             self.dev.CreateRenderTargetView(&back, None, Some(&mut view))?;
             let view = view.unwrap();
             self.ctx.ClearRenderTargetView(&view, &[0.0, 0.0, 0.0, 1.0]);
-            self.whole(part, near);
-            self.blit(&view, gamma, at);
+            let mut filtered = false;
+            if let Some(size) = self.crt.input_size((at[2] as u32, at[3] as u32)) {
+                if self.for_crt.as_ref().is_none_or(|f| f.0 != size) {
+                    let (t, seen) = self.seen(self.texture(size, 1, 1, (D3D11_BIND_SHADER_RESOURCE.0 | D3D11_BIND_RENDER_TARGET.0) as u32, FORMAT, false)?)?;
+                    let mut to = None;
+                    self.dev.CreateRenderTargetView(&t, None, Some(&mut to))?;
+                    self.for_crt = Some((size, to.unwrap(), seen));
+                }
+                let (_, to, seen) = self.for_crt.clone().unwrap();
+                self.whole(part, near && size == self.size);
+                self.blit(&to, gamma, [0.0, 0.0, size.0 as f32, size.1 as f32]);
+                self.ctx.OMSetRenderTargets(None, None);
+                let [x, y, w, h] = at.map(|v| v as u32);
+                filtered = self.crt.draw(&self.dev, &self.ctx, &seen, size, &view, &back, window, (x, y, w, h), 1.0, self.start.elapsed().as_secs_f64());
+                // (the stage leaves the context set up for itself)
+                self.set_up();
+                self.bound = None;
+            }
+            for line in self.crt.take_log() {
+                crate::log(&line);
+            }
+            if !filtered {
+                self.whole(part, near);
+                self.blit(&view, gamma, at);
+            }
             for o in over {
                 self.lay_over(&view, o)?;
             }

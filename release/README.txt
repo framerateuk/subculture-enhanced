@@ -13,6 +13,7 @@ WHAT'S NEW
 - GPU rendering at your display's resolution, with anti-aliasing
 - Widescreen up to ultrawide: more of the world at the sides, nothing stretched
 - See up to twice as far through the water
+- 108 CRT filters (off by default)
 - Xbox controllers from the first start: analogue steering, engines and lift
 - Every menu and city works with the controller; the mouse works as before
 - A menu of its own: graphics, sound, control schemes, your own buttons

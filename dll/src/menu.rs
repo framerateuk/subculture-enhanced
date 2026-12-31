@@ -1,5 +1,6 @@
 //! What the menu holds, and what its options do.
 
+use crate::crt_menu::Crt;
 use crate::overlay::{Item, Menu, Row, Tab, Value};
 use crate::pad;
 use crate::settings::Settings;
@@ -57,7 +58,7 @@ pub enum Behind {
 }
 
 /// `ask`: the action whose button is waited for.
-pub fn build(s: &Settings, display: u32, behind: Behind, ask: Option<usize>) -> Menu {
+pub fn build(s: &Settings, crt: &mut Crt, display: u32, behind: Behind, ask: Option<usize>) -> Menu {
     let flag = |at: usize| unsafe { (get::<i32>(at) != 0) as i32 };
     const ON_OFF: &[&str] = &["Off", "On"];
     let lines: Vec<String> = LINES.iter().map(|l| if *l == 0 { format!("Display ({display} lines)") } else { format!("{l} lines") }).collect();
@@ -133,6 +134,7 @@ pub fn build(s: &Settings, display: u32, behind: Behind, ask: Option<usize>) -> 
                 choice("show_fps", "Show frame rate", ON_OFF, s.show_fps, "Pictures a second, in the bottom-left corner."),
             ],
         },
+        crt.tab(),
         Tab {
             title: "Audio".into(),
             page: 0,
@@ -163,11 +165,17 @@ pub struct Chosen {
 }
 
 /// Do what was changed.
-pub fn apply(m: &mut Menu, s: &mut Settings) -> Chosen {
+pub fn apply(m: &mut Menu, s: &mut Settings, crt: &mut Crt) -> Chosen {
     const SURE: &str = "Sure? Again";
     let mut out = Chosen::default();
     let (mut game, old) = (false, s.clone());
     for id in std::mem::take(&mut m.changed) {
+        if id.starts_with("crt_") {
+            if let Some(told) = crt.apply(m, &id) {
+                m.status = told;
+            }
+            continue;
+        }
         let Some(item) = m.item_mut(&id) else { continue };
         let mut layout = s.layout();
         match (&mut item.value, id.as_str()) {
